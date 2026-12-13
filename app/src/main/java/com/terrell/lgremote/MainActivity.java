@@ -30,6 +30,10 @@ public class MainActivity extends Activity {
         wire(findViewById(android.R.id.content));
         findViewById(R.id.power).setOnClickListener(v -> { buzz(v); tv.power(); });
         findViewById(R.id.setup).setOnClickListener(v -> showSetup());
+        ((TouchpadView) findViewById(R.id.touchpad)).setTv(tv);
+        findViewById(R.id.tab_dpad).setOnClickListener(v -> showTouchpad(false));
+        findViewById(R.id.tab_touch).setOnClickListener(v -> showTouchpad(true));
+        showTouchpad(getSharedPreferences("tv", MODE_PRIVATE).getBoolean("touchpad", false));
     }
 
     @Override protected void onStart() {
@@ -51,6 +55,14 @@ public class MainActivity extends Activity {
             if (tag.startsWith("k:")) v.setOnClickListener(x -> { buzz(x); tv.button(arg); });
             else if (tag.startsWith("a:")) v.setOnClickListener(x -> { buzz(x); tv.launch(arg); });
         }
+    }
+
+    private void showTouchpad(boolean on) {
+        findViewById(R.id.touchpad).setVisibility(on ? View.VISIBLE : View.GONE);
+        findViewById(R.id.dpad).setVisibility(on ? View.GONE : View.VISIBLE);
+        findViewById(R.id.tab_touch).setSelected(on);
+        findViewById(R.id.tab_dpad).setSelected(!on);
+        getSharedPreferences("tv", MODE_PRIVATE).edit().putBoolean("touchpad", on).apply();
     }
 
     private void buzz(View v) { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); }

@@ -49,7 +49,7 @@ public class TvClient {
     private final Map<String, Consumer<JSONObject>> pending = new HashMap<>();
     private WebSocket main, input;
     private int nextId = 1;
-    private boolean signed = true, triedPlainWs, connecting, connected;
+    private boolean signed = true, triedPlainWs, connecting, connected, inputOpening;
     private int generation; // ignores callbacks from sockets we already dropped
 
     public TvClient(SharedPreferences prefs, Listener listener) {
@@ -81,7 +81,7 @@ public class TvClient {
         if (main != null) main.close(1000, null);
         if (input != null) input.close(1000, null);
         main = input = null;
-        connected = connecting = false;
+        connected = connecting = inputOpening = false;
         pending.clear();
     }
 
@@ -155,14 +155,17 @@ public class TvClient {
     }
 
     private void openInputSocket() {
+        if (inputOpening) return; // touchpad drags call this many times a second
+        inputOpening = true;
         request("com.webos.service.networkinput/getPointerInputSocket", null, p -> {
+            inputOpening = false;
             String path = p.optString("socketPath", "");
             if (path.isEmpty()) return;
             final int gen = generation;
             input = http.newWebSocket(new Request.Builder().url(path).build(), new WebSocketListener() {
-                @Override public void onFailure(WebSocket ws, Throwable t, Response r) {
-                    synchronized (TvClient.this) { if (gen == generation) input = null; }
-                }
+                @Override public void onFailure(WebSocket ws, Throwable t, Response r) { drop(); }
+                @Override public void onClosed(WebSocket ws, int code, String reason) { drop(); }
+                private void drop() { synchronized (TvClient.this) { if (gen == generation) input = null; } }
             });
         });
     }
@@ -192,14 +195,17 @@ public class TvClient {
     }
 
     /** Remote-control key, e.g. UP, ENTER, VOLUMEUP, HOME. */
-    public synchronized void button(String name) {
+    public void button(String name) { input("type:button\nname:" + name + "\n\n"); }
+
+    /** Raw pointer-socket message: button, move, click or scroll. */
+    public synchronized void input(String message) {
         if (input == null) {
             if (connected) openInputSocket();
             else connect();
             status(connected ? "Reconnecting buttons…" : "Not connected. Tap TV setup.", connected);
             return;
         }
-        input.send("type:button\nname:" + name + "\n\n");
+        input.send(message);
     }
 
     public void launch(String appId) {
