@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.terrell.lgremote'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.terrell.lgremote'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    // Fixed key so each new APK installs over the old one.
+    signingConfigs {
+        remote {
+            storeFile file('remote.keystore')
+            storePassword 'lgremote'
+            keyAlias 'remote'
+            keyPassword 'lgremote'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.remote }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303' // Android's org.json is a stub in unit tests
+}

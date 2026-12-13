@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#15171B" android:fillViewport="true">
+<LinearLayout
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="12dp">
+
+    <!-- Top bar -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <Button android:id="@+id/power" android:layout_width="56dp" android:layout_height="56dp"
+            android:background="@drawable/btn_power" android:text="⏻" android:textColor="#FFFFFF"
+            android:textSize="22sp" android:contentDescription="Power" />
+        <TextView android:id="@+id/status" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginHorizontal="12dp"
+            android:textColor="#B0B6C0" android:textSize="14sp" android:text="Not connected" />
+        <Button android:id="@+id/setup" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:background="@drawable/btn" android:paddingHorizontal="16dp" android:text="TV setup"
+            android:textAllCaps="false" android:textColor="#FFFFFF" />
+    </LinearLayout>
+
+    <!-- Apps -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+        <Button style="@style/AppKey" android:tag="a:youtube.leanback.v4" android:text="YouTube" android:backgroundTint="#CC0000" />
+        <Button style="@style/AppKey" android:tag="a:spotify-beehive" android:text="Spotify" android:backgroundTint="#1DB954" />
+        <Button style="@style/AppKey" android:tag="a:hulu" android:text="Hulu" android:backgroundTint="#1CE783" android:textColor="#0B0C0F" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button style="@style/AppKey" android:tag="a:com.disney.disneyplus-prod" android:text="Disney+" android:backgroundTint="#113CCF" />
+        <Button style="@style/AppKey" android:tag="a:netflix" android:text="Netflix" android:backgroundTint="#E50914" />
+        <Button style="@style/AppKey" android:tag="a:amazon" android:text="Prime" android:backgroundTint="#00A8E1" />
+    </LinearLayout>
+
+    <!-- Navigation -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+        <Button style="@style/Key" android:tag="k:BACK" android:text="↩ Back" />
+        <Button style="@style/Key" android:tag="k:HOME" android:text="⌂ Home" />
+        <Button style="@style/Key" android:tag="k:MENU" android:text="⚙ Settings" />
+    </LinearLayout>
+
+    <!-- D-pad -->
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal" android:layout_marginVertical="10dp"
+        android:gravity="center" android:orientation="vertical">
+        <Button style="@style/Pad" android:tag="k:UP" android:text="▲" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <Button style="@style/Pad" android:tag="k:LEFT" android:text="◀" />
+            <Button style="@style/Pad" android:tag="k:ENTER" android:text="OK" android:textSize="20sp" android:backgroundTint="#A50034" />
+            <Button style="@style/Pad" android:tag="k:RIGHT" android:text="▶" />
+        </LinearLayout>
+        <Button style="@style/Pad" android:tag="k:DOWN" android:text="▼" />
+    </LinearLayout>
+
+    <!-- Volume / channel -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button style="@style/Key" android:tag="k:VOLUMEDOWN" android:text="🔉 Vol −" />
+        <Button style="@style/Key" android:tag="k:MUTE" android:text="🔇 Mute" />
+        <Button style="@style/Key" android:tag="k:VOLUMEUP" android:text="🔊 Vol +" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button style="@style/Key" android:tag="k:CHANNELDOWN" android:text="Ch −" />
+        <Button style="@style/Key" android:tag="k:INPUT_HUB" android:text="Input" />
+        <Button style="@style/Key" android:tag="k:CHANNELUP" android:text="Ch +" />
+    </LinearLayout>
+
+    <!-- Playback -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button style="@style/Key" android:tag="k:REWIND" android:text="⏪" />
+        <Button style="@style/Key" android:tag="k:PLAY" android:text="▶" />
+        <Button style="@style/Key" android:tag="k:PAUSE" android:text="⏸" />
+        <Button style="@style/Key" android:tag="k:FASTFORWARD" android:text="⏩" />
+    </LinearLayout>
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:gravity="center" android:textColor="#6B7280" android:textSize="12sp"
+        android:text="Tip: your phone's volume buttons control the TV volume." />
+</LinearLayout>
+</ScrollView>
