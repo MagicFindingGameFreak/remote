@@ -11,11 +11,16 @@ import org.json.JSONObject;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.net.InterfaceAddress;
+import java.net.NetworkInterface;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.concurrent.TimeUnit;
@@ -98,7 +103,7 @@ public class TvClient {
                         return;
                     }
                     connected = connecting = false;
-                    status("Can't reach TV at " + ip() + ". Is it on and on the same Wi-Fi?", false);
+                    status("TV is off or not reachable. Tap power to turn it on.", false);
                 }
             }
             @Override public void onClosed(WebSocket ws, int code, String reason) {
@@ -166,7 +171,7 @@ public class TvClient {
         for (String k : new String[]{"wiredInfo", "wifiInfo"}) {
             JSONObject i = info.optJSONObject(k);
             String mac = i == null ? "" : i.optString("macAddress", "");
-            if (mac.matches("([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}")) {
+            if (isMac(mac)) {
                 prefs.edit().putString(PREFS_MAC, mac).apply();
                 return; // wired first: it's the one Wake-on-LAN uses when the TV is cabled
             }
@@ -202,22 +207,45 @@ public class TvClient {
         catch (JSONException e) { throw new RuntimeException(e); }
     }
 
-    /** Off if connected; otherwise Wake-on-LAN, then reconnect once the TV is up. */
+    public String mac() { return prefs.getString(PREFS_MAC, ""); }
+
+    /** Saves a MAC typed by the user; returns false if it isn't a valid MAC. */
+    public boolean setMac(String mac) {
+        mac = mac.trim();
+        if (!isMac(mac)) return false;
+        prefs.edit().putString(PREFS_MAC, mac).apply();
+        return true;
+    }
+
+    static boolean isMac(String s) { return s.matches("([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}"); }
+
+    /** Off if connected; otherwise Wake-on-LAN, then keep trying to connect while the TV boots. */
     public void power() {
         if (connected) { request("system/turnOff", null, null); return; }
-        String mac = prefs.getString(PREFS_MAC, "");
-        if (mac.isEmpty()) { status("Connect once while the TV is on so the app can learn how to wake it.", false); return; }
+        String mac = mac();
+        if (mac.isEmpty()) { status("Tap TV setup and enter the TV's MAC address so the app can turn it on.", false); return; }
         status("Turning TV on…", false);
         new Thread(() -> {
             byte[] pkt = magicPacket(mac);
+            List<InetAddress> targets = new ArrayList<>();
+            try {
+                targets.add(InetAddress.getByName("255.255.255.255"));
+                // Many routers/phones drop 255.255.255.255, so also hit each Wi-Fi subnet's broadcast address.
+                for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces()))
+                    for (InterfaceAddress a : ni.getInterfaceAddresses())
+                        if (a.getBroadcast() != null) targets.add(a.getBroadcast());
+                if (!ip().isEmpty()) targets.add(InetAddress.getByName(ip()));
+            } catch (Exception ignored) { }
             try (DatagramSocket s = new DatagramSocket()) {
                 s.setBroadcast(true);
-                for (int i = 0; i < 3; i++) {
-                    s.send(new DatagramPacket(pkt, pkt.length, InetAddress.getByName("255.255.255.255"), 9));
-                    s.send(new DatagramPacket(pkt, pkt.length, InetAddress.getByName(ip()), 9));
-                }
+                for (int round = 0; round < 3; round++)
+                    for (InetAddress t : targets)
+                        for (int port : new int[]{9, 7}) {
+                            try { s.send(new DatagramPacket(pkt, pkt.length, t, port)); } catch (Exception ignored) { }
+                        }
             } catch (Exception e) { status("Wake failed: " + e.getMessage(), false); return; }
-            for (int delay : new int[]{3000, 6000, 10000}) ui.postDelayed(this::connect, delay);
+            // webOS takes a few seconds after waking before it accepts connections.
+            for (int delay : new int[]{2500, 5000, 8000, 12000, 16000, 20000}) ui.postDelayed(this::connect, delay);
         }).start();
     }
 

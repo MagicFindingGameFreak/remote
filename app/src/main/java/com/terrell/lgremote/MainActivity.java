@@ -11,6 +11,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class MainActivity extends Activity {
@@ -78,19 +79,31 @@ public class MainActivity extends Activity {
     }
 
     private void showSetup() {
-        EditText field = new EditText(this);
-        field.setHint("e.g. 192.168.1.50");
-        field.setInputType(InputType.TYPE_CLASS_PHONE);
-        field.setText(tv.ip());
+        EditText ipField = new EditText(this);
+        ipField.setHint("TV IP, e.g. 192.168.1.50");
+        ipField.setInputType(InputType.TYPE_CLASS_PHONE);
+        ipField.setText(tv.ip());
+        EditText macField = new EditText(this);
+        macField.setHint("TV MAC, e.g. A8:23:FE:12:34:56");
+        macField.setText(tv.mac());
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(48, 0, 48, 0);
+        box.addView(ipField);
+        box.addView(macField);
         new AlertDialog.Builder(this)
                 .setTitle("TV setup")
                 .setMessage("Turn the TV on and make sure your phone is on the same Wi-Fi. "
-                        + "Find the TV's IP in TV Settings > General > Network > Wi-Fi (or Wired) > Advanced. "
+                        + "Find the IP and MAC in TV Settings > General > Network > Wi-Fi (or Wired) > Advanced. "
+                        + "The MAC is filled in automatically after the first connection; it's what lets the app turn the TV on. "
                         + "The first time, accept the prompt that appears on the TV.")
-                .setView(field)
-                .setPositiveButton("Connect", (d, w) -> {
-                    String ip = field.getText().toString().trim();
-                    if (!ip.isEmpty()) tv.setIp(ip);
+                .setView(box)
+                .setPositiveButton("Save", (d, w) -> {
+                    String mac = macField.getText().toString().trim();
+                    if (!mac.isEmpty() && !mac.equals(tv.mac()) && !tv.setMac(mac))
+                        status.setText("That MAC doesn't look right. Use the form A8:23:FE:12:34:56.");
+                    String ip = ipField.getText().toString().trim();
+                    if (!ip.isEmpty() && !ip.equals(tv.ip())) tv.setIp(ip);
                 })
                 .setNeutralButton("Find automatically", (d, w) -> autoDiscover())
                 .setNegativeButton("Cancel", null)

@@ -23,4 +23,10 @@ public class TvClientTest {
         String perms = m.getJSONArray("permissions").toString();
         assertTrue(perms.contains("LAUNCH") && perms.contains("READ_LGE_SDX"));
     }
+
+    @Test public void macValidation() {
+        assertTrue(TvClient.isMac("a8:23:FE:01:02:0b"));
+        assertTrue(TvClient.isMac("A8-23-FE-01-02-0B"));
+        assertFalse(TvClient.isMac("A8:23:FE:01:02"));
+    }
 }
