@@ -1,45 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="#15171B" android:fillViewport="true">
+    android:background="#111317" android:fillViewport="true">
 <LinearLayout
     android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="vertical" android:paddingHorizontal="12dp" android:paddingTop="16dp" android:paddingBottom="20dp">
+    android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingTop="8dp" android:paddingBottom="12dp">
 
-    <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center" android:textColor="#B0B6C0" android:textSize="14sp" android:text="Not connected" />
+    <!-- Top bar: big power button, status, setup -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <Button android:id="@+id/power" android:layout_width="72dp" android:layout_height="72dp"
+            android:background="@drawable/btn_power" android:text="⏻" android:textColor="#FFFFFF"
+            android:textSize="30sp" android:stateListAnimator="@animator/press" android:elevation="6dp"
+            android:contentDescription="Power" />
+        <TextView android:id="@+id/status" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginHorizontal="14dp" android:maxLines="2"
+            android:textColor="#8A92A0" android:textSize="14sp" android:text="Not connected" />
+        <Button android:id="@+id/setup" android:layout_width="wrap_content" android:layout_height="44dp"
+            android:background="@drawable/btn" android:paddingHorizontal="18dp" android:text="Setup"
+            android:textAllCaps="false" android:textColor="#E8EAEE" android:fontFamily="sans-serif-medium"
+            android:stateListAnimator="@animator/press" />
+    </LinearLayout>
 
-    <!-- Pushes the controls down toward your thumb on tall screens -->
-    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="8dp" />
+    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="16dp" />
 
     <!-- Apps -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <Button style="@style/AppKey" android:tag="a:youtube.leanback.v4" android:text="YouTube" android:backgroundTint="#CC0000" />
-        <Button style="@style/AppKey" android:tag="a:spotify-beehive" android:text="Spotify" android:backgroundTint="#1DB954" />
+        <Button style="@style/AppKey" android:tag="a:youtube.leanback.v4" android:text="YouTube" android:backgroundTint="#D32F2F" />
+        <Button style="@style/AppKey" android:tag="a:spotify-beehive" android:text="Spotify" android:backgroundTint="#1DB954" android:textColor="#0B0C0F" />
         <Button style="@style/AppKey" android:tag="a:hulu" android:text="Hulu" android:backgroundTint="#1CE783" android:textColor="#0B0C0F" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <Button style="@style/AppKey" android:tag="a:com.disney.disneyplus-prod" android:text="Disney+" android:backgroundTint="#113CCF" />
-        <Button style="@style/AppKey" android:tag="a:netflix" android:text="Netflix" android:backgroundTint="#E50914" />
-        <Button style="@style/AppKey" android:tag="a:amazon" android:text="Prime" android:backgroundTint="#00A8E1" />
+        <Button style="@style/AppKey" android:tag="a:com.disney.disneyplus-prod" android:text="Disney+" android:backgroundTint="#1E40C8" />
+        <Button style="@style/AppKey" android:tag="a:netflix" android:text="Netflix" android:backgroundTint="#B20710" />
+        <Button style="@style/AppKey" android:tag="a:amazon" android:text="Prime" android:backgroundTint="#0F79AF" />
     </LinearLayout>
 
     <!-- D-pad / Touchpad switch -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginHorizontal="40dp" android:layout_marginTop="12dp"
+    <LinearLayout android:layout_width="220dp" android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal" android:layout_marginTop="16dp"
         android:background="@drawable/tabs_bg" android:padding="2dp">
         <Button android:id="@+id/tab_dpad" style="@style/Tab" android:text="D-pad" />
         <Button android:id="@+id/tab_touch" style="@style/Tab" android:text="Touchpad" />
     </LinearLayout>
 
-    <FrameLayout android:layout_width="match_parent" android:layout_height="260dp" android:layout_marginVertical="8dp">
-        <LinearLayout android:id="@+id/dpad" android:layout_width="254dp" android:layout_height="254dp"
+    <FrameLayout android:layout_width="match_parent" android:layout_height="324dp" android:layout_marginVertical="10dp">
+        <LinearLayout android:id="@+id/dpad" android:layout_width="320dp" android:layout_height="320dp"
             android:layout_gravity="center" android:background="@drawable/pad_bg"
             android:gravity="center" android:orientation="vertical">
             <Button style="@style/Pad" android:tag="k:UP" android:text="▲" android:contentDescription="Up" />
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
                 <Button style="@style/Pad" android:tag="k:LEFT" android:text="◀" android:contentDescription="Left" />
-                <Button style="@style/Pad" android:tag="k:ENTER" android:text="OK" android:textSize="20sp" android:textStyle="bold" android:backgroundTint="#A50034" />
+                <Button style="@style/Pad" android:tag="k:ENTER" android:text="OK" android:textSize="22sp"
+                    android:fontFamily="sans-serif-medium" android:backgroundTint="#A50034" />
                 <Button style="@style/Pad" android:tag="k:RIGHT" android:text="▶" android:contentDescription="Right" />
             </LinearLayout>
             <Button style="@style/Pad" android:tag="k:DOWN" android:text="▼" android:contentDescription="Down" />
@@ -51,32 +65,37 @@
     </FrameLayout>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <Button style="@style/Key" android:tag="k:BACK" android:text="← Back" />
-        <Button style="@style/Key" android:tag="k:HOME" android:text="⌂ Home" />
-        <Button style="@style/Key" android:tag="k:MENU" android:text="⚙ Settings" />
+        <Button style="@style/Key" android:tag="k:BACK" android:text="Back" />
+        <Button style="@style/Key" android:tag="k:HOME" android:text="Home" />
+        <Button style="@style/Key" android:tag="k:INPUT_HUB" android:text="Input" />
+        <Button style="@style/Key" android:tag="k:MENU" android:text="Settings" />
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <Button style="@style/Key" android:tag="k:VOLUMEDOWN" android:text="Vol −" />
-        <Button style="@style/Key" android:tag="k:MUTE" android:text="Mute" />
-        <Button style="@style/Key" android:tag="k:VOLUMEUP" android:text="Vol +" />
+
+    <!-- Volume and channel rockers with mute between -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1"
+            android:layout_marginHorizontal="5dp" android:background="@drawable/pill" android:gravity="center_vertical" android:paddingHorizontal="2dp">
+            <Button style="@style/Rocker" android:tag="k:VOLUMEDOWN" android:text="−" android:contentDescription="Volume down" />
+            <TextView style="@style/RockerLabel" android:text="VOL" />
+            <Button style="@style/Rocker" android:tag="k:VOLUMEUP" android:text="+" android:contentDescription="Volume up" />
+        </LinearLayout>
+        <Button android:layout_width="56dp" android:layout_height="56dp" android:background="@drawable/btn_round"
+            android:tag="k:MUTE" android:text="🔇" android:textSize="20sp" android:stateListAnimator="@animator/press"
+            android:contentDescription="Mute" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1"
+            android:layout_marginHorizontal="5dp" android:background="@drawable/pill" android:gravity="center_vertical" android:paddingHorizontal="2dp">
+            <Button style="@style/Rocker" android:tag="k:CHANNELDOWN" android:text="−" android:contentDescription="Channel down" />
+            <TextView style="@style/RockerLabel" android:text="CH" />
+            <Button style="@style/Rocker" android:tag="k:CHANNELUP" android:text="+" android:contentDescription="Channel up" />
+        </LinearLayout>
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
         <Button style="@style/Key" android:tag="k:REWIND" android:text="⏪" android:contentDescription="Rewind" />
         <Button style="@style/Key" android:tag="k:PLAY" android:text="▶" android:contentDescription="Play" />
         <Button style="@style/Key" android:tag="k:PAUSE" android:text="❚❚" android:contentDescription="Pause" />
         <Button style="@style/Key" android:tag="k:FASTFORWARD" android:text="⏩" android:contentDescription="Fast forward" />
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <Button style="@style/Key" android:tag="k:CHANNELDOWN" android:text="Ch −" />
-        <Button style="@style/Key" android:tag="k:INPUT_HUB" android:text="Input" />
-        <Button style="@style/Key" android:tag="k:CHANNELUP" android:text="Ch +" />
-    </LinearLayout>
-
-    <!-- Bottom row: easiest place to reach -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
-        <Button android:id="@+id/power" style="@style/Key" android:layout_weight="2" android:text="⏻  Power"
-            android:textStyle="bold" android:backgroundTint="#C62828" />
-        <Button android:id="@+id/setup" style="@style/Key" android:text="TV setup" />
     </LinearLayout>
 </LinearLayout>
 </ScrollView>

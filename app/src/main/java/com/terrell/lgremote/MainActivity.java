@@ -22,6 +22,12 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         setContentView(R.layout.main);
+        // Android 15 draws apps under the status bar; pad the screen so the top row stays tappable.
+        findViewById(R.id.root).setOnApplyWindowInsetsListener((v, in) -> {
+            v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(),
+                    in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
+            return in.consumeSystemWindowInsets();
+        });
         status = findViewById(R.id.status);
         tv = new TvClient(getSharedPreferences("tv", MODE_PRIVATE), (text, ok) -> {
             status.setText(text);
